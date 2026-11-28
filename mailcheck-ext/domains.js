@@ -30,7 +30,9 @@ var MAILCHECK_BRANDS = [
   { brand: 'auじぶん銀行', names: ['auじぶん銀行', 'じぶん銀行'], domains: ['jibunbank.co.jp'] },
   { brand: 'ソニー銀行', names: ['ソニー銀行'], domains: ['sonybank.net', 'sonybank.jp'] },
   { brand: 'PayPay銀行', names: ['paypay銀行'], domains: ['paypay-bank.co.jp'] },
-  { brand: 'ドコモ', names: ['ドコモ', 'docomo'], domains: ['docomo.ne.jp', 'nttdocomo.co.jp', 'docomo.co.jp'] },
+  { brand: 'ドコモ', names: ['ドコモ', 'docomo'], domains: ['docomo.ne.jp', 'nttdocomo.co.jp', 'docomo.co.jp', 'mail2.apl01.spmode.ne.jp'] },
+  // dカード：公式FAQ「dカードからお客さまにメールをお送りする際に使用するメールアドレス」に載っている送信元（2026年11月確認）
+  { brand: 'dカード', names: ['dカード', 'dcard'], domains: ['dcard.docomo.ne.jp', 'd-card.jp', 'otp-auth.net', 'docomo-de.net', 'mail2.apl01.spmode.ne.jp'] },
   { brand: 'ソフトバンク', names: ['ソフトバンク', 'softbank'], domains: ['softbank.jp', 'softbank.co.jp'] },
   { brand: 'au / KDDI', names: ['kddi', 'au pay', 'auじぶん'], domains: ['au.com', 'kddi.com', 'aupay.wallet.auone.jp'] },
   { brand: '東京電力', names: ['東京電力', 'tepco'], domains: ['tepco.co.jp'] },
@@ -64,8 +66,12 @@ var MAILCHECK_URGENT = ['アカウントが停止', 'アカウントを停止', 
 
 // 振込先・支払先の変更（取引先なりすまし＝ビジネスメール詐欺の典型表現）
 var MAILCHECK_PAYMENT = ['振込先の変更', '振込先が変更', '振込先を変更', 'お振込先変更', '振込口座の変更', '振込口座が変更',
-  '口座の変更', '口座が変更', '口座を変更', '新しい口座', '新口座', '下記口座へ', '以下の口座へ', '支払先の変更', '支払い先の変更',
-  'お支払い先の変更', '入金先の変更', '振込先口座', '口座凍結', '監査中のため', '至急お振込', '本日中にお振込', '本日中のお振込',
-  '海外口座', '送金先', 'change of bank', 'new bank account', 'updated bank details', 'bank details have changed'];
+  '下記口座へ', '以下の口座へ', '支払先の変更', '支払い先の変更',
+  'お支払い先の変更', '入金先の変更', '口座凍結', '監査中のため', '至急お振込', '本日中にお振込', '本日中のお振込',
+  '海外口座', 'change of bank', 'new bank account', 'updated bank details', 'bank details have changed'];
 
-if (typeof module !== 'undefined') module.exports = { MAILCHECK_BRANDS, MAILCHECK_FREEMAIL, MAILCHECK_SHORTENERS, MAILCHECK_URGENT, MAILCHECK_PAYMENT, MAILCHECK_TRACKERS };
+// 口座の話だが、請求・引き落としの案内にもふつうに出る言葉（v0.8.2で分けた）
+// 公式の送信元から正規に届いたときは注意を出さない。それ以外の送信元からは、これまでどおり「危険」にする
+var MAILCHECK_PAYMENT_WEAK = ['振込先口座', '口座の変更', '口座が変更', '口座を変更', '新しい口座', '新口座', '送金先'];
+
+if (typeof module !== 'undefined') module.exports = { MAILCHECK_BRANDS, MAILCHECK_FREEMAIL, MAILCHECK_SHORTENERS, MAILCHECK_URGENT, MAILCHECK_PAYMENT, MAILCHECK_PAYMENT_WEAK, MAILCHECK_TRACKERS };

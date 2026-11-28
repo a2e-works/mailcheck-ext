@@ -2,7 +2,7 @@
 (function (root) {
   var D = (typeof module !== 'undefined') ? require('./domains.js') : {
     MAILCHECK_BRANDS: root.MAILCHECK_BRANDS, MAILCHECK_FREEMAIL: root.MAILCHECK_FREEMAIL,
-    MAILCHECK_SHORTENERS: root.MAILCHECK_SHORTENERS, MAILCHECK_URGENT: root.MAILCHECK_URGENT, MAILCHECK_PAYMENT: root.MAILCHECK_PAYMENT, MAILCHECK_TRACKERS: root.MAILCHECK_TRACKERS
+    MAILCHECK_SHORTENERS: root.MAILCHECK_SHORTENERS, MAILCHECK_URGENT: root.MAILCHECK_URGENT, MAILCHECK_PAYMENT: root.MAILCHECK_PAYMENT, MAILCHECK_PAYMENT_WEAK: root.MAILCHECK_PAYMENT_WEAK || [], MAILCHECK_TRACKERS: root.MAILCHECK_TRACKERS
   };
 
   var MULTI_TLD = ['co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'go.jp', 'gr.jp', 'ed.jp', 'lg.jp', 'ad.jp',
@@ -118,7 +118,7 @@
 
   // ---------- ブランドの名乗り ----------
   function claimedBrands(text) {
-    var t = lc(text), out = [];
+    var t = lc(String(text || '').normalize('NFKC')), out = [];
     D.MAILCHECK_BRANDS.forEach(function (b) {
       var hit = b.names.some(function (n) {
         n = lc(n);
@@ -368,10 +368,18 @@
 
     // 6) 振込先・支払先の変更（ビジネスメール詐欺の典型）
     var pay = D.MAILCHECK_PAYMENT.filter(function (w) { return body.indexOf(w) >= 0; });
+    var payWeak = (D.MAILCHECK_PAYMENT_WEAK || []).filter(function (w) { return body.indexOf(w) >= 0; });
+    var payOfficial = (partnerHit || officialHit || isTrusted || verified) && authOk;
     var payAlert = false;
+    if (!pay.length && payWeak.length && payOfficial) {
+      // v0.8.2：請求・引き落としの案内（「振込先口座へお支払い」「新しい口座からのお引き落とし」など）の定型文
+      add('info', '「' + payWeak.slice(0, 3).join('」「') + '」などの言葉がありますが、送信元は正規です（請求や引き落としの案内によくある言葉です）。口座の変更を求められたときは、公式アプリやサイトで確かめてください');
+    } else if (!pay.length && payWeak.length) {
+      pay = payWeak;
+    }
     if (pay.length) {
       payAlert = true;
-      if ((partnerHit || officialHit || isTrusted) && authOk && !(replyDomain && replyHist.length && replyHist.indexOf(replyDomain) < 0)) {
+      if ((partnerHit || officialHit || isTrusted || verified) && authOk && !(replyDomain && replyHist.length && replyHist.indexOf(replyDomain) < 0)) {
         caution++; add('caution', '振込先・支払先に関する連絡です（「' + pay.slice(0, 3).join('」「') + '」）。正規の送信元でも、電話など別の手段で必ず確認してください');
       } else {
         danger++; add('danger', '振込先・支払先の変更をうかがわせる内容です（「' + pay.slice(0, 3).join('」「') + '」）。メール記載の連絡先ではなく、以前から知っている電話番号で確認してください');
