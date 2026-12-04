@@ -237,7 +237,8 @@
     if (verified && authOk) add('ok', 'Gmailが確認済みの送信者です（差出人名の横の青いチェックマーク）');
 
     // 2) ブランドの名乗りと送信ドメイン
-    var claims = claimedBrands(fromName + ' ' + subject + ' ' + (fromEmail.split('@')[0] || ''));
+    // 自分が送ったメール（返信の件名に相手のブランド名が残る等）は、ブランドを名乗っているとみなさない（v0.8.3）
+    var claims = selfSent ? [] : claimedBrands(fromName + ' ' + subject + ' ' + (fromEmail.split('@')[0] || ''));
     var trustedAddrHit = !!fromEmail && trustedAddrs.indexOf(fromEmail) >= 0;
     var isTrusted = trustedAddrHit || trustedDoms.some(function (t) { return sameOrSub(fromDomain, t); });
     var official = [];
